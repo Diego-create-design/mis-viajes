@@ -1220,3 +1220,53 @@ button.tile:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ---------- Replay ---------- */
+.replay-btn {
+  position: absolute;
+  left: 10px;
+  top: 44px;
+  z-index: 2;
+  box-shadow: var(--shadow);
+}
+.replay-bar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 54px;
+  max-width: 460px;
+  margin: 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.replay-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.replay-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.replay-info small {
+  color: var(--ink-2);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.replay-buttons {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.replay-buttons .btn {
+  min-width: 38px;
+}

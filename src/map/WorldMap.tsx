@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Map as MLMap, NavigationControl, setWorkerUrl, type ExpressionSpecification, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 // MapLibre 6 carga su worker como archivo aparte: Vite lo empaqueta y le pasamos la URL.
@@ -7,6 +7,8 @@ import type { FeatureCollection, Point } from 'geojson';
 import { useData } from '../state/data';
 import { useOnline, useUI } from '../state/ui';
 import { useCountries } from '../geo/hooks';
+import { buildReplay } from './replay';
+import { ReplayControl } from './ReplayControl';
 
 setWorkerUrl(mapWorkerUrl);
 
@@ -36,9 +38,17 @@ export function WorldMap() {
   const mapRef = useRef<MLMap | null>(null);
   const [ready, setReady] = useState(false);
   const countries = useCountries();
-  const { places, wishlist, stats, settings } = useData();
+  const { trips, places, wishlist, stats, settings } = useData();
   const { selectedIso, selectCountry, flyRequest } = useUI();
   const online = useOnline();
+  // Replay: null = mapa normal; visited = países alcanzados en la animación
+  const [replay, setReplay] = useState<{ visited: string[] } | null>(null);
+  const replayingRef = useRef(false);
+  replayingRef.current = !!replay;
+  const replayOn = replay !== null;
+  // La ruta se calcula al empezar el replay (y no cambia mientras dura)
+  const plan = useMemo(() => (replayOn ? buildReplay(trips, places, settings.baseCity) : null), [replayOn]); // eslint-disable-line react-hooks/exhaustive-deps
+  const canReplay = useMemo(() => places.some((p) => p.tripId || p.date), [places]);
 
   // Crear el mapa una vez que hay polígonos
   useEffect(() => {
@@ -55,6 +65,8 @@ export function WorldMap() {
           attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">colaboradores de OpenStreetMap</a>',
         },
         pins: { type: 'geojson', data: EMPTY },
+        replay: { type: 'geojson', data: EMPTY },
+        'replay-head': { type: 'geojson', data: EMPTY },
       },
       layers: [
         { id: 'ocean', type: 'background', paint: { 'background-color': COLORS.ocean } },
@@ -79,6 +91,17 @@ export function WorldMap() {
           paint: { 'line-color': COLORS.selected, 'line-width': 2.2 },
         },
         {
+          id: 'replay-line',
+          type: 'line',
+          source: 'replay',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: {
+            'line-color': ['case', ['get', 'current'], COLORS.pinWish, COLORS.selected],
+            'line-width': ['case', ['get', 'current'], 3, 2],
+            'line-opacity': ['case', ['get', 'home'], 0.35, 0.9],
+          },
+        },
+        {
           id: 'pins',
           type: 'circle',
           source: 'pins',
@@ -89,6 +112,12 @@ export function WorldMap() {
             'circle-stroke-color': ['match', ['get', 'kind'], 'wish', COLORS.pinWish, 'base', '#ffffff', COLORS.pin],
             'circle-stroke-width': ['match', ['get', 'kind'], 'base', 2.5, 2],
           },
+        },
+        {
+          id: 'replay-head',
+          type: 'circle',
+          source: 'replay-head',
+          paint: { 'circle-radius': 6, 'circle-color': COLORS.pinWish, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 },
         },
       ],
     };
@@ -114,6 +143,7 @@ export function WorldMap() {
     });
 
     map.on('click', (e) => {
+      if (replayingRef.current) return;
       const hit = map.queryRenderedFeatures(e.point, { layers: ['pins', 'country-fill'] });
       const iso = hit.find((f) => f.properties?.iso)?.properties?.iso as string | undefined;
       selectCountry(iso ?? null);
@@ -140,10 +170,12 @@ export function WorldMap() {
     const map = mapRef.current;
     if (!map || !ready) return;
     const sync = () => {
-      const visited = [...stats.visitedIsos];
-      const wish = [...new Set(wishlist.map((w) => w.countryCode))];
+      // Durante el replay los países se colorean según los va alcanzando la animación
+      const visited = replay ? replay.visited : [...stats.visitedIsos];
+      const wish = replay ? [] : [...new Set(wishlist.map((w) => w.countryCode))];
       map.setPaintProperty('country-fill', 'fill-color', fillExpression(visited, wish));
-      map.setFilter('country-selected', ['==', ['get', 'iso'], selectedIso ?? '']);
+      map.setFilter('country-selected', ['==', ['get', 'iso'], replay ? '' : (selectedIso ?? '')]);
+      map.setLayoutProperty('pins', 'visibility', replay ? 'none' : 'visible');
 
       const feats: FeatureCollection<Point>['features'] = [];
       const seen = new Set<string>();
@@ -162,7 +194,7 @@ export function WorldMap() {
       (map.getSource('pins') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: feats });
     };
     sync();
-  }, [ready, stats.visitedIsos, wishlist, places, selectedIso, settings.baseCity]);
+  }, [ready, stats.visitedIsos, wishlist, places, selectedIso, settings.baseCity, replay]);
 
   // Capa OSM: solo con internet, y el color de los países se aclara al acercarse.
   useEffect(() => {
@@ -192,8 +224,25 @@ export function WorldMap() {
   }, [flyRequest, countries]);
 
   return (
-    <div className="map" ref={el}>
-      {!countries && <div className="map-loading">Cargando mapa…</div>}
-    </div>
+    <>
+      <div className="map" ref={el}>
+        {!countries && <div className="map-loading">Cargando mapa…</div>}
+      </div>
+      {ready && canReplay && !replay && (
+        <button
+          type="button"
+          className="btn small replay-btn"
+          onClick={() => {
+            selectCountry(null);
+            setReplay({ visited: [] });
+          }}
+        >
+          ▶ Replay
+        </button>
+      )}
+      {replay && plan && mapRef.current && (
+        <ReplayControl map={mapRef.current} plan={plan} onVisited={(v) => setReplay({ visited: v })} onExit={() => setReplay(null)} />
+      )}
+    </>
   );
 }
