@@ -30,6 +30,10 @@ export function TripsList() {
         </button>
       </header>
 
+      <button type="button" className="btn dashed import-btn" onClick={() => openModal({ kind: 'photos' })}>
+        🖼️ Importar viajes desde fotos
+      </button>
+
       {trips.length === 0 && loose.length === 0 && (
         <Empty icon="🧳" title="Todavía no hay viajes">
           <p>Añade tu primer viaje con sus ciudades, o toca un país en el mapa.</p>

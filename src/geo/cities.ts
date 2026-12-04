@@ -66,21 +66,27 @@ export function searchCities(cities: City[], query: string, preferCountry?: stri
   return scored.slice(0, limit).map((x) => x.c);
 }
 
-/** Geocodificación inversa offline: ciudad más cercana del dataset. */
+/**
+ * Geocodificación inversa offline. No basta con la más cercana: una foto en el centro de Roma
+ * puede estar más cerca del "centro" del Vaticano. Se puntúa distancia − 3·log10(población),
+ * así una ciudad grande gana a una pequeña vecina, pero un pueblo a 1 km gana a una capital a 15 km.
+ */
 export function nearestCity(cities: City[], lat: number, lon: number, maxKm = 60): City | null {
   let best: City | null = null;
-  let bestD = Infinity;
+  let bestScore = Infinity;
   const cosLat = Math.cos((lat * Math.PI) / 180);
   for (const c of cities) {
     const dx = (c.lon - lon) * cosLat;
     const dy = c.lat - lat;
-    const d = dx * dx + dy * dy;
-    if (d < bestD) {
-      bestD = d;
+    const km = Math.sqrt(dx * dx + dy * dy) * 111.32;
+    if (km > maxKm) continue;
+    const score = km - 3 * Math.log10(Math.max(c.pop, 10));
+    if (score < bestScore) {
+      bestScore = score;
       best = c;
     }
   }
-  return best && Math.sqrt(bestD) * 111.32 <= maxKm ? best : null;
+  return best;
 }
 
 export function haversineKm(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {

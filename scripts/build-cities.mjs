@@ -27,6 +27,8 @@ for (const line of readFileSync(src, 'utf8').split('\n')) {
   const capital = fcode === 'PPLC';
   const europe = EU_TZ.test(tz) || EU_EXTRA.has(cc);
   if (!capital && !europe) continue;
+  // PPLX = barrio o distrito de una ciudad (p. ej. "Paris 04", "Esquilino"): no son ciudades.
+  if (fcode === 'PPLX') continue;
 
   // Nombres alternativos (p. ej. "Londres", "Viena") solo para capitales y ciudades grandes,
   // para poder buscar en español sin inflar el archivo.

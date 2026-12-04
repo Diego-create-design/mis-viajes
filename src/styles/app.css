@@ -871,3 +871,104 @@ textarea {
     bottom: 24px;
   }
 }
+
+/* ---------- Importar desde fotos ---------- */
+.import-btn {
+  margin-bottom: 14px;
+}
+.import-pick {
+  text-align: center;
+  padding: 16px 4px;
+  max-width: 440px;
+  margin: 0 auto;
+}
+.import-pick progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--teal);
+}
+.btn.big {
+  padding: 14px 28px;
+  font-size: 1.05rem;
+  margin: 10px 0;
+}
+.import-summary {
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}
+.import-notes {
+  margin: 4px 0 12px;
+  padding-left: 1.1rem;
+}
+.proposal {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px;
+}
+.proposal.done {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-2);
+  font-size: 0.9rem;
+}
+.proposal.done.discarded {
+  opacity: 0.6;
+}
+.proposal-head {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.proposal .title-input {
+  font-weight: 700;
+  border-color: transparent;
+  padding: 4px 6px;
+  min-height: 36px;
+  margin-bottom: 4px;
+}
+.proposal .title-input:hover {
+  border-color: var(--line);
+}
+.row.tight {
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.row.tight input {
+  min-height: 36px;
+  padding: 4px 6px;
+  font-size: 14px;
+  min-width: 0;
+}
+.proposal .list-item {
+  cursor: pointer;
+}
+.proposal li.off .li-main {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.proposal input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--teal);
+  flex: none;
+}
+.inline-input {
+  font-weight: 700;
+  padding: 2px 6px !important;
+  min-height: 30px !important;
+}
+.warn {
+  background: var(--amber-soft);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+.nogps ul,
+.nogps ol {
+  padding-left: 1.2rem;
+  line-height: 1.5;
+}
+.nogps h3 {
+  margin-top: 10px;
+}

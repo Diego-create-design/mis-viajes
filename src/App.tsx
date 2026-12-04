@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { DataProvider } from './state/data';
 import { UIProvider, useMedia, useUI } from './state/ui';
 import { WorldMap } from './map/WorldMap';
@@ -11,6 +11,9 @@ import { WishForm, WishlistView } from './features/Wishlist';
 import { SettingsView } from './features/SettingsView';
 import { About } from './features/About';
 import { Summary } from './features/Summary';
+
+// El importador de fotos (con exifr) solo se descarga al abrirlo.
+const PhotoImport = lazy(() => import('./features/photos/PhotoImport'));
 
 function Shell() {
   const { tab, selectedIso, modal, openModal } = useUI();
@@ -67,6 +70,11 @@ function Shell() {
       {modal?.kind === 'place' && <PlaceForm key={modal.id ?? 'new'} id={modal.id} countryCode={modal.countryCode} tripId={modal.tripId} />}
       {modal?.kind === 'wish' && <WishForm countryCode={modal.countryCode} />}
       {modal?.kind === 'about' && <About />}
+      {modal?.kind === 'photos' && (
+        <Suspense fallback={null}>
+          <PhotoImport />
+        </Suspense>
+      )}
       <UpdateToast />
     </div>
   );
