@@ -1,13 +1,20 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useData } from '../state/data';
 import { useUI } from '../state/ui';
 import { TRANSPORTS } from '../db/schema';
 import { countryName, flag, fmtDate, fmtEur, fmtRange } from '../lib/util';
 import { Empty, Stars } from '../components/ui';
+import { Timeline } from './Timeline';
 
 export function TripsList() {
   const { trips, places } = useData();
   const { openModal } = useUI();
+  // La vista elegida se recuerda entre visitas.
+  const [view, setView] = useState<'lista' | 'timeline'>(() => (localStorage.getItem('viajes-vista') === 'timeline' ? 'timeline' : 'lista'));
+  const changeView = (v: 'lista' | 'timeline') => {
+    setView(v);
+    localStorage.setItem('viajes-vista', v);
+  };
 
   const byTrip = useMemo(() => {
     const m = new Map<string, string[]>();
@@ -34,6 +41,19 @@ export function TripsList() {
         🖼️ Importar viajes desde fotos
       </button>
 
+      <div className="segmented" role="tablist" aria-label="Vista">
+        <button type="button" role="tab" aria-selected={view === 'lista'} className={view === 'lista' ? 'on' : ''} onClick={() => changeView('lista')}>
+          Lista
+        </button>
+        <button type="button" role="tab" aria-selected={view === 'timeline'} className={view === 'timeline' ? 'on' : ''} onClick={() => changeView('timeline')}>
+          Línea de tiempo
+        </button>
+      </div>
+
+      {view === 'timeline' ? (
+        <Timeline />
+      ) : (
+        <>
       {trips.length === 0 && loose.length === 0 && (
         <Empty icon="🧳" title="Todavía no hay viajes">
           <p>Añade tu primer viaje con sus ciudades, o toca un país en el mapa.</p>
@@ -91,6 +111,8 @@ export function TripsList() {
               </li>
             ))}
           </ul>
+        </>
+      )}
         </>
       )}
     </section>
