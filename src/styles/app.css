@@ -972,3 +972,142 @@ textarea {
 .nogps h3 {
   margin-top: 10px;
 }
+
+/* ---------- Resumen / estadísticas ---------- */
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--teal-soft);
+  margin-bottom: 12px;
+}
+.hero-label,
+.tile-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.hero-stat strong {
+  font-size: 2.2rem;
+  line-height: 1.1;
+  color: var(--teal-ink);
+  font-variant-numeric: tabular-nums;
+}
+.hero-stat .muted {
+  font-size: 0.85rem;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: left;
+  min-width: 0;
+}
+button.tile {
+  cursor: pointer;
+}
+button.tile:hover {
+  border-color: var(--teal);
+}
+.tile-value {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.tile-sub {
+  font-size: 0.8rem;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.bars li {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr 4.5rem;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+.bar-track {
+  height: 10px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.bar-fill {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: 4px;
+  background: var(--teal);
+}
+.bar-value {
+  text-align: right;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.bar-value strong {
+  color: var(--ink);
+}
+.km-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin: 6px 0;
+}
+.km-table th {
+  text-align: left;
+  font-size: 0.75rem;
+  color: var(--ink-2);
+  font-weight: 600;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.km-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.km-table tbody tr:not(.static) {
+  cursor: pointer;
+}
+.km-table tbody tr:not(.static):hover {
+  background: var(--surface-2);
+}
+.km-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.km-table td:first-child {
+  white-space: nowrap;
+}
+.trip-cell {
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .bars li {
+    grid-template-columns: 6.8rem 1fr 4rem;
+  }
+}

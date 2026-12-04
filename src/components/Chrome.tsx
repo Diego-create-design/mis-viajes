@@ -29,6 +29,7 @@ export function StatsBar() {
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'mapa', label: 'Mapa', icon: '🗺️' },
   { id: 'viajes', label: 'Viajes', icon: '🧳' },
+  { id: 'resumen', label: 'Resumen', icon: '📊' },
   { id: 'deseos', label: 'Deseos', icon: '⭐' },
   { id: 'ajustes', label: 'Ajustes', icon: '⚙️' },
 ];

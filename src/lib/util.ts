@@ -58,8 +58,9 @@ export function fmtRange(a?: string, b?: string): string {
   return `${fmtDate(a)} – ${fmtDate(b)}`;
 }
 
+// useGrouping 'always': "6.147" en vez de "6147" (por defecto es-ES no separa números de 4 cifras)
 export const fmtNum = (n: number, digits = 0) =>
-  n.toLocaleString('es-ES', { maximumFractionDigits: digits, minimumFractionDigits: digits });
+  n.toLocaleString('es-ES', { maximumFractionDigits: digits, minimumFractionDigits: digits, useGrouping: 'always' as unknown as boolean });
 
 export const fmtEur = (n: number) =>
   n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });

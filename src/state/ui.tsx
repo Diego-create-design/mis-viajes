@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
-export type Tab = 'mapa' | 'viajes' | 'deseos' | 'ajustes';
+export type Tab = 'mapa' | 'viajes' | 'resumen' | 'deseos' | 'ajustes';
 
 export type Modal =
   | { kind: 'trip'; id?: string }
