@@ -7,7 +7,8 @@ export type Modal =
   | { kind: 'place'; id?: string; countryCode?: string; tripId?: string }
   | { kind: 'wish'; countryCode?: string }
   | { kind: 'about' }
-  | { kind: 'photos' };
+  | { kind: 'photos' }
+  | { kind: 'share' };
 
 interface UI {
   tab: Tab;

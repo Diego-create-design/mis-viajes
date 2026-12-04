@@ -63,7 +63,7 @@ export const fmtNum = (n: number, digits = 0) =>
   n.toLocaleString('es-ES', { maximumFractionDigits: digits, minimumFractionDigits: digits, useGrouping: 'always' as unknown as boolean });
 
 export const fmtEur = (n: number) =>
-  n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+  n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' });
 
 /** plural(3, 'viaje') → "3 viajes"; plural(1, 'ciudad', 'ciudades') → "1 ciudad" */
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

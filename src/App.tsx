@@ -16,6 +16,7 @@ import { AchievementToast } from './features/Achievements';
 
 // El importador de fotos (con exifr) solo se descarga al abrirlo.
 const PhotoImport = lazy(() => import('./features/photos/PhotoImport'));
+const ShareModal = lazy(() => import('./features/share/ShareModal'));
 
 function Shell() {
   const { tab, selectedIso, modal, openModal } = useUI();
@@ -78,6 +79,11 @@ function Shell() {
       {modal?.kind === 'photos' && (
         <Suspense fallback={null}>
           <PhotoImport />
+        </Suspense>
+      )}
+      {modal?.kind === 'share' && (
+        <Suspense fallback={null}>
+          <ShareModal />
         </Suspense>
       )}
       <UpdateToast />

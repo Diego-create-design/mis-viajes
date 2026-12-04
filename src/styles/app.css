@@ -1363,3 +1363,33 @@ button.tile:hover {
 .achievement-toast .badge-icon {
   font-size: 1.6rem;
 }
+
+/* ---------- Compartir imagen ---------- */
+.share-btn {
+  width: 100%;
+  margin-bottom: 12px;
+}
+.share-options {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.share-options .segmented {
+  flex: 1;
+  min-width: 180px;
+}
+.share-preview {
+  display: grid;
+  place-items: center;
+  min-height: 320px;
+}
+.share-preview img {
+  display: block;
+  height: min(58vh, 640px);
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.modal-foot .share-action {
+  flex: 1;
+}

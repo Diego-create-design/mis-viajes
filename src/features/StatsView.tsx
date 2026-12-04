@@ -18,14 +18,33 @@ export function StatsView() {
     localStorage.setItem('resumen-vista', v);
   };
   const switcher = (
-    <div className="segmented" role="tablist" aria-label="Vista">
-      <button type="button" role="tab" aria-selected={view === 'cifras'} className={view === 'cifras' ? 'on' : ''} onClick={() => changeView('cifras')}>
-        Cifras
-      </button>
-      <button type="button" role="tab" aria-selected={view === 'logros'} className={view === 'logros' ? 'on' : ''} onClick={() => changeView('logros')}>
-        🏆 Logros
-      </button>
-    </div>
+    <>
+      {places.length > 0 && (
+        <button type="button" className="btn share-btn" onClick={() => openModal({ kind: 'share' })}>
+          📤 Compartir imagen
+        </button>
+      )}
+      <div className="segmented" role="tablist" aria-label="Vista">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === 'cifras'}
+          className={view === 'cifras' ? 'on' : ''}
+          onClick={() => changeView('cifras')}
+        >
+          Cifras
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === 'logros'}
+          className={view === 'logros' ? 'on' : ''}
+          onClick={() => changeView('logros')}
+        >
+          🏆 Logros
+        </button>
+      </div>
+    </>
   );
 
   const s = useMemo(
@@ -72,7 +91,8 @@ export function StatsView() {
         <span className="hero-label">Kilómetros recorridos</span>
         <strong>{fmtNum(Math.round(s.totalKm))} km</strong>
         <span className="muted">
-          ≈ {fmtNum(laps, laps < 10 ? 2 : 1)} {laps >= 0.995 && laps < 1.005 ? 'vuelta' : 'vueltas'} al mundo · en línea recta desde {settings.baseCity.name}
+          ≈ {fmtNum(laps, laps < 10 ? 2 : 1)} {laps >= 0.995 && laps < 1.005 ? 'vuelta' : 'vueltas'} al mundo · en línea recta desde{' '}
+          {settings.baseCity.name}
         </span>
       </div>
 
