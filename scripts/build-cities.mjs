@@ -63,3 +63,8 @@ writeFileSync(out, json);
 console.log(
   `cities.json: ${rows.length} ciudades, ${(statSync(out).size / 1024).toFixed(0)} KB (${(gzipSync(json).length / 1024).toFixed(0)} KB gzip)`,
 );
+
+// Lista de capitales (solo ids) para los logros, sin tener que cargar todo el dataset.
+const capOut = join(root, 'src', 'geo', 'capitals.json');
+writeFileSync(capOut, JSON.stringify(rows.filter((r) => r[6] === 1).map((r) => r[0])));
+console.log(`capitals.json: ${rows.filter((r) => r[6] === 1).length} capitales`);

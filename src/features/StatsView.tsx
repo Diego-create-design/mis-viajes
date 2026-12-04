@@ -5,12 +5,28 @@ import { useCountries } from '../geo/hooks';
 import { computeStats, EARTH_KM } from '../lib/stats';
 import { countryName, flag, fmtDate, fmtEur, fmtNum, fmtRange, plural } from '../lib/util';
 import { Empty } from '../components/ui';
+import { AchievementsView } from './Achievements';
 
 export function StatsView() {
   const { trips, places, settings } = useData();
   const { openModal } = useUI();
   const countries = useCountries();
   const [showAll, setShowAll] = useState(false);
+  const [view, setView] = useState<'cifras' | 'logros'>(() => (localStorage.getItem('resumen-vista') === 'logros' ? 'logros' : 'cifras'));
+  const changeView = (v: 'cifras' | 'logros') => {
+    setView(v);
+    localStorage.setItem('resumen-vista', v);
+  };
+  const switcher = (
+    <div className="segmented" role="tablist" aria-label="Vista">
+      <button type="button" role="tab" aria-selected={view === 'cifras'} className={view === 'cifras' ? 'on' : ''} onClick={() => changeView('cifras')}>
+        Cifras
+      </button>
+      <button type="button" role="tab" aria-selected={view === 'logros'} className={view === 'logros' ? 'on' : ''} onClick={() => changeView('logros')}>
+        🏆 Logros
+      </button>
+    </div>
+  );
 
   const s = useMemo(
     () => (countries ? computeStats(trips, places, settings.baseCity, countries.index) : null),
@@ -18,12 +34,23 @@ export function StatsView() {
   );
 
   if (!s) return null;
+  if (view === 'logros')
+    return (
+      <section className="panel-section stats-view">
+        <header className="panel-head">
+          <h2>Resumen</h2>
+        </header>
+        {switcher}
+        <AchievementsView />
+      </section>
+    );
   if (!places.length)
     return (
       <section className="panel-section">
         <header className="panel-head">
           <h2>Resumen</h2>
         </header>
+        {switcher}
         <Empty icon="📊" title="Aún no hay datos">
           <p>Cuando añadas viajes, aquí verás tus kilómetros, gastos y continentes.</p>
         </Empty>
@@ -39,6 +66,7 @@ export function StatsView() {
       <header className="panel-head">
         <h2>Resumen</h2>
       </header>
+      {switcher}
 
       <div className="hero-stat">
         <span className="hero-label">Kilómetros recorridos</span>

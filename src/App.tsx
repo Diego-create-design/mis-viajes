@@ -12,6 +12,7 @@ import { SettingsView } from './features/SettingsView';
 import { About } from './features/About';
 import { Summary } from './features/Summary';
 import { StatsView } from './features/StatsView';
+import { AchievementToast } from './features/Achievements';
 
 // El importador de fotos (con exifr) solo se descarga al abrirlo.
 const PhotoImport = lazy(() => import('./features/photos/PhotoImport'));
@@ -80,6 +81,7 @@ function Shell() {
         </Suspense>
       )}
       <UpdateToast />
+      <AchievementToast />
     </div>
   );
 }

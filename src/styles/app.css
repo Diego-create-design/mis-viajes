@@ -1270,3 +1270,96 @@ button.tile:hover {
 .replay-buttons .btn {
   min-width: 38px;
 }
+
+/* ---------- Logros ---------- */
+.hero-stat strong small {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.hero-stat .bar-track {
+  display: block;
+  margin-top: 8px;
+  background: rgba(255, 255, 255, 0.7);
+}
+.badges {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+}
+.badge {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.badge.on {
+  border-color: #b9ded9;
+  background: linear-gradient(180deg, #f2faf8, var(--surface));
+}
+.badge-icon {
+  font-size: 1.7rem;
+  line-height: 1;
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.badge.off .badge-icon {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.badge-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.badge-body small {
+  color: var(--ink-2);
+  font-size: 0.78rem;
+}
+.badge.off strong {
+  color: var(--ink-2);
+}
+.badge-date {
+  color: var(--teal-ink) !important;
+  font-weight: 600;
+}
+.badge-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.badge-progress .bar-track {
+  flex: 1;
+  height: 6px;
+}
+.badge-progress small {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.achievement-toast {
+  background: var(--ink);
+}
+.achievement-toast > span:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.achievement-toast small {
+  color: #f6d48d;
+  font-size: 0.75rem;
+}
+.achievement-toast .badge-icon {
+  font-size: 1.6rem;
+}
