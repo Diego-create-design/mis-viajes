@@ -13,6 +13,20 @@
   --red: #b42318;
   --radius: 14px;
   --shadow: 0 6px 24px rgba(29, 42, 46, 0.12);
+  --shadow-up: 0 -6px 24px rgba(29, 42, 46, 0.15);
+  --map-ocean: #cfe2e3;
+  --glass: rgba(255, 255, 255, 0.85);
+  --glass-strong: rgba(255, 255, 255, 0.96);
+  --backdrop: rgba(20, 30, 32, 0.4);
+  --toast-bg: #1d2a2e;
+  --toast-ink: #ffffff;
+  --warn-ink: #8a5300;
+  --warn-line: #f1dcb4;
+  --badge-on-line: #b9ded9;
+  --badge-on-bg: #f2faf8;
+  --track-on-hero: rgba(255, 255, 255, 0.7);
+  --seg-on: var(--surface);
+  color-scheme: light;
   --topbar-h: 56px;
   --nav-h: 62px;
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -22,6 +36,53 @@
   color: var(--ink);
   background: var(--bg);
   -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Modo oscuro ---------- */
+:root[data-theme='dark'] {
+  --bg: #101c1d;
+  --surface: #182627;
+  --surface-2: #1f3031;
+  --ink: #e8ece9;
+  --ink-2: #9fb0ad;
+  --line: #2c3d3e;
+  --teal: #13897f;
+  --teal-ink: #6fd6c8;
+  --teal-soft: #173d3a;
+  --amber: #f2a93b;
+  --amber-soft: #3a2e17;
+  --red: #d9443b;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --shadow-up: 0 -6px 24px rgba(0, 0, 0, 0.5);
+  --map-ocean: #12292b;
+  --glass: rgba(24, 38, 39, 0.88);
+  --glass-strong: rgba(24, 38, 39, 0.97);
+  --backdrop: rgba(0, 0, 0, 0.55);
+  --toast-bg: #2a3c3d;
+  --toast-ink: #ffffff;
+  --warn-ink: #f6c56f;
+  --warn-line: #4a3a1c;
+  --badge-on-line: #23564f;
+  --badge-on-bg: #183a37;
+  --track-on-hero: rgba(255, 255, 255, 0.12);
+  --seg-on: #34494a;
+  color-scheme: dark;
+}
+/* Controles de MapLibre (zoom, créditos) */
+:root[data-theme='dark'] .maplibregl-ctrl-group,
+:root[data-theme='dark'] .maplibregl-ctrl-attrib {
+  background: var(--surface);
+  color: var(--ink-2);
+}
+:root[data-theme='dark'] .maplibregl-ctrl-attrib a {
+  color: var(--ink-2);
+}
+:root[data-theme='dark'] .maplibregl-ctrl-group button + button {
+  border-top-color: var(--line);
+}
+:root[data-theme='dark'] .maplibregl-ctrl button .maplibregl-ctrl-icon,
+:root[data-theme='dark'] .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
 }
 
 * {
@@ -116,7 +177,7 @@ a {
 .map {
   position: absolute;
   inset: 0;
-  background: #cfe2e3;
+  background: var(--map-ocean);
 }
 .map-loading {
   position: absolute;
@@ -136,7 +197,7 @@ a {
   gap: 10px;
   padding: 5px 10px;
   font-size: 0.75rem;
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--glass);
   border-radius: 999px;
   pointer-events: none;
 }
@@ -245,7 +306,7 @@ a {
   bottom: 0;
   max-height: 58%;
   border-radius: 18px 18px 0 0;
-  box-shadow: 0 -6px 24px rgba(29, 42, 46, 0.15);
+  box-shadow: var(--shadow-up);
   animation: up 0.18s ease-out;
 }
 .panel-sheet::before {
@@ -322,7 +383,7 @@ a {
 }
 .pill-wish {
   background: var(--amber-soft);
-  color: #8a5300;
+  color: var(--warn-ink);
 }
 
 /* Botones */
@@ -666,7 +727,7 @@ textarea {
   color: var(--ink-2);
 }
 .segmented button.on {
-  background: var(--surface);
+  background: var(--seg-on);
   color: var(--ink);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
@@ -757,7 +818,7 @@ textarea {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(20, 30, 32, 0.4);
+  background: var(--backdrop);
   display: flex;
   justify-content: center;
   align-items: stretch;
@@ -810,7 +871,7 @@ textarea {
   padding: 6px 12px;
   background: var(--amber-soft);
   font-size: 0.85rem;
-  border-bottom: 1px solid #f1dcb4;
+  border-bottom: 1px solid var(--warn-line);
 }
 .banner span {
   flex: 1;
@@ -824,8 +885,8 @@ textarea {
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--toast-bg);
+  color: var(--toast-ink);
   border-radius: 12px;
   box-shadow: var(--shadow);
   z-index: 60;
@@ -833,12 +894,12 @@ textarea {
   max-width: calc(100% - 24px);
 }
 .toast .btn {
-  background: #fff;
-  color: var(--ink);
+  background: var(--toast-ink);
+  color: var(--toast-bg);
 }
 .toast .btn.ghost {
   background: transparent;
-  color: #fff;
+  color: var(--toast-ink);
 }
 
 /* ---------- Portátil ---------- */
@@ -1241,7 +1302,7 @@ button.tile:hover {
   align-items: center;
   gap: 10px;
   padding: 8px 10px 8px 14px;
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--glass-strong);
   border-radius: 14px;
   box-shadow: var(--shadow);
 }
@@ -1280,7 +1341,7 @@ button.tile:hover {
 .hero-stat .bar-track {
   display: block;
   margin-top: 8px;
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--track-on-hero);
 }
 .badges {
   list-style: none;
@@ -1300,8 +1361,8 @@ button.tile:hover {
   background: var(--surface);
 }
 .badge.on {
-  border-color: #b9ded9;
-  background: linear-gradient(180deg, #f2faf8, var(--surface));
+  border-color: var(--badge-on-line);
+  background: linear-gradient(180deg, var(--badge-on-bg), var(--surface));
 }
 .badge-icon {
   font-size: 1.7rem;
@@ -1349,7 +1410,7 @@ button.tile:hover {
   font-variant-numeric: tabular-nums;
 }
 .achievement-toast {
-  background: var(--ink);
+  background: var(--toast-bg);
 }
 .achievement-toast > span:nth-child(2) {
   display: flex;

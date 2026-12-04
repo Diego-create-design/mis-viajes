@@ -5,6 +5,7 @@ import { useData } from '../state/data';
 import { useUI } from '../state/ui';
 import { CityPicker } from '../components/CityPicker';
 import { fmtNum, plural } from '../lib/util';
+import { setPref, useThemePref, type ThemePref } from '../state/theme';
 
 const counts = (d: { trips: unknown[]; places: unknown[]; wishlist: unknown[] }) =>
   `${plural(d.trips.length, 'viaje')}, ${plural(d.places.length, 'ciudad', 'ciudades')}, ${plural(d.wishlist.length, 'deseo')}`;
@@ -77,6 +78,8 @@ export function SettingsView() {
         <p className="hint">Desde aquí se calcularán los kilómetros recorridos.</p>
       </div>
 
+      <Appearance />
+
       <div className="card">
         <h3>Copia de seguridad</h3>
         <p className="hint">
@@ -131,5 +134,27 @@ export function SettingsView() {
         ℹ️ Acerca de y créditos
       </button>
     </section>
+  );
+}
+
+function Appearance() {
+  const pref = useThemePref();
+  const opts: [ThemePref, string][] = [
+    ['auto', 'Automático'],
+    ['claro', '☀️ Claro'],
+    ['oscuro', '🌙 Oscuro'],
+  ];
+  return (
+    <div className="card">
+      <h3>Apariencia</h3>
+      <div className="segmented" role="radiogroup" aria-label="Tema">
+        {opts.map(([v, label]) => (
+          <button key={v} type="button" role="radio" aria-checked={pref === v} className={pref === v ? 'on' : ''} onClick={() => setPref(v)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="hint">Automático sigue el modo claro u oscuro de tu móvil u ordenador. Se guarda en este dispositivo.</p>
+    </div>
   );
 }

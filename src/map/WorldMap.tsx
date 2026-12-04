@@ -8,29 +8,47 @@ import { useData } from '../state/data';
 import { useOnline, useUI } from '../state/ui';
 import { useCountries } from '../geo/hooks';
 import { buildReplay } from './replay';
+import { useTheme, type Theme } from '../state/theme';
 import { ReplayControl } from './ReplayControl';
 
 setWorkerUrl(mapWorkerUrl);
 
-export const COLORS = {
-  ocean: '#cfe2e3',
-  land: '#dcd8cf',
-  border: '#ffffff',
-  visited: '#0f766e',
-  wish: '#f2a93b',
-  selected: '#13343b',
-  pin: '#0b4f4a',
-  pinWish: '#b45309',
+const PALETTES = {
+  light: {
+    ocean: '#cfe2e3',
+    land: '#dcd8cf',
+    border: '#ffffff',
+    visited: '#0f766e',
+    wish: '#f2a93b',
+    selected: '#13343b',
+    pin: '#0b4f4a',
+    pinWish: '#b45309',
+    pinFill: '#ffffff',
+    baseStroke: '#ffffff',
+  },
+  dark: {
+    ocean: '#12292b',
+    land: '#2e4243',
+    border: '#12292b',
+    visited: '#1f9d8f',
+    wish: '#d99130',
+    selected: '#f4f1ea',
+    pin: '#0e2422',
+    pinWish: '#f2a93b',
+    pinFill: '#ffffff',
+    baseStroke: '#0e2422',
+  },
 };
+type Palette = (typeof PALETTES)[Theme];
 
 const OSM_MINZOOM = 5; // teselas OSM solo a nivel de ciudad
 
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
-function fillExpression(visited: string[], wish: string[]): ExpressionSpecification {
+function fillExpression(C: Palette, visited: string[], wish: string[]): ExpressionSpecification {
   const v = visited.length ? visited : ['__ninguno__'];
   const w = wish.filter((x) => !visited.includes(x));
-  return ['match', ['get', 'iso'], v, COLORS.visited, w.length ? w : ['__ninguno2__'], COLORS.wish, COLORS.land];
+  return ['match', ['get', 'iso'], v, C.visited, w.length ? w : ['__ninguno2__'], C.wish, C.land];
 }
 
 export function WorldMap() {
@@ -41,6 +59,8 @@ export function WorldMap() {
   const { trips, places, wishlist, stats, settings } = useData();
   const { selectedIso, selectCountry, flyRequest } = useUI();
   const online = useOnline();
+  const theme = useTheme();
+  const C = PALETTES[theme];
   // Replay: null = mapa normal; visited = países alcanzados en la animación
   const [replay, setReplay] = useState<{ visited: string[] } | null>(null);
   const replayingRef = useRef(false);
@@ -69,26 +89,26 @@ export function WorldMap() {
         'replay-head': { type: 'geojson', data: EMPTY },
       },
       layers: [
-        { id: 'ocean', type: 'background', paint: { 'background-color': COLORS.ocean } },
+        { id: 'ocean', type: 'background', paint: { 'background-color': C.ocean } },
         { id: 'osm', type: 'raster', source: 'osm', minzoom: OSM_MINZOOM, layout: { visibility: 'none' } },
         {
           id: 'country-fill',
           type: 'fill',
           source: 'countries',
-          paint: { 'fill-color': COLORS.land, 'fill-opacity': 1 },
+          paint: { 'fill-color': C.land, 'fill-opacity': 1 },
         },
         {
           id: 'country-line',
           type: 'line',
           source: 'countries',
-          paint: { 'line-color': COLORS.border, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1.2] },
+          paint: { 'line-color': C.border, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1.2] },
         },
         {
           id: 'country-selected',
           type: 'line',
           source: 'countries',
           filter: ['==', ['get', 'iso'], ''],
-          paint: { 'line-color': COLORS.selected, 'line-width': 2.2 },
+          paint: { 'line-color': C.selected, 'line-width': 2.2 },
         },
         {
           id: 'replay-line',
@@ -96,7 +116,7 @@ export function WorldMap() {
           source: 'replay',
           layout: { 'line-cap': 'round', 'line-join': 'round' },
           paint: {
-            'line-color': ['case', ['get', 'current'], COLORS.pinWish, COLORS.selected],
+            'line-color': ['case', ['get', 'current'], C.pinWish, C.selected],
             'line-width': ['case', ['get', 'current'], 3, 2],
             'line-opacity': ['case', ['get', 'home'], 0.35, 0.9],
           },
@@ -108,8 +128,8 @@ export function WorldMap() {
           paint: {
             'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['match', ['get', 'kind'], 'base', 4, 3], 6, ['match', ['get', 'kind'], 'base', 8, 6]],
             // visitada: blanco con borde oscuro · deseo: blanco con borde naranja · base: oscuro con borde blanco
-            'circle-color': ['match', ['get', 'kind'], 'base', COLORS.selected, '#ffffff'],
-            'circle-stroke-color': ['match', ['get', 'kind'], 'wish', COLORS.pinWish, 'base', '#ffffff', COLORS.pin],
+            'circle-color': ['match', ['get', 'kind'], 'base', C.selected, C.pinFill],
+            'circle-stroke-color': ['match', ['get', 'kind'], 'wish', C.pinWish, 'base', C.baseStroke, C.pin],
             'circle-stroke-width': ['match', ['get', 'kind'], 'base', 2.5, 2],
           },
         },
@@ -117,7 +137,7 @@ export function WorldMap() {
           id: 'replay-head',
           type: 'circle',
           source: 'replay-head',
-          paint: { 'circle-radius': 6, 'circle-color': COLORS.pinWish, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 },
+          paint: { 'circle-radius': 6, 'circle-color': C.pinWish, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 },
         },
       ],
     };
@@ -173,7 +193,7 @@ export function WorldMap() {
       // Durante el replay los países se colorean según los va alcanzando la animación
       const visited = replay ? replay.visited : [...stats.visitedIsos];
       const wish = replay ? [] : [...new Set(wishlist.map((w) => w.countryCode))];
-      map.setPaintProperty('country-fill', 'fill-color', fillExpression(visited, wish));
+      map.setPaintProperty('country-fill', 'fill-color', fillExpression(C, visited, wish));
       map.setFilter('country-selected', ['==', ['get', 'iso'], replay ? '' : (selectedIso ?? '')]);
       map.setLayoutProperty('pins', 'visibility', replay ? 'none' : 'visible');
 
@@ -194,7 +214,23 @@ export function WorldMap() {
       (map.getSource('pins') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: feats });
     };
     sync();
-  }, [ready, stats.visitedIsos, wishlist, places, selectedIso, settings.baseCity, replay]);
+  }, [ready, stats.visitedIsos, wishlist, places, selectedIso, settings.baseCity, replay, C]);
+
+  // Cambiar de tema sin recrear el mapa
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    map.setPaintProperty('ocean', 'background-color', C.ocean);
+    map.setPaintProperty('country-line', 'line-color', C.border);
+    map.setPaintProperty('country-selected', 'line-color', C.selected);
+    map.setPaintProperty('replay-line', 'line-color', ['case', ['get', 'current'], C.pinWish, C.selected]);
+    map.setPaintProperty('pins', 'circle-color', ['match', ['get', 'kind'], 'base', C.selected, C.pinFill]);
+    map.setPaintProperty('pins', 'circle-stroke-color', ['match', ['get', 'kind'], 'wish', C.pinWish, 'base', C.baseStroke, C.pin]);
+    map.setPaintProperty('replay-head', 'circle-color', C.pinWish);
+    // El mapa detallado de OSM no tiene versión oscura: lo atenuamos
+    map.setPaintProperty('osm', 'raster-brightness-max', theme === 'dark' ? 0.62 : 1);
+    map.setPaintProperty('osm', 'raster-saturation', theme === 'dark' ? -0.35 : 0);
+  }, [ready, theme, C]);
 
   // Capa OSM: solo con internet, y el color de los países se aclara al acercarse.
   useEffect(() => {

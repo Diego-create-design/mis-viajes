@@ -11,6 +11,15 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <title>Mis viajes</title>
+    <script>
+      // Aplica el tema guardado antes de pintar la página (evita el destello claro al abrir en modo oscuro)
+      (function () {
+        var p = localStorage.getItem('tema');
+        var dark = p === 'oscuro' || (p !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        if (dark) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#101c1d');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
